@@ -2,6 +2,7 @@ import { StyleSheet, View, Text, Dimensions, Alert, ActivityIndicator } from 're
 import { Image } from 'expo-image';
 import { Link, router } from "expo-router";
 import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 import { useSecurePassword } from "../hooks/useSecurePassword";
@@ -25,7 +26,8 @@ export default function Senha() {
       return;
     }
 
-    const chaveUsuario = `pass_${email.trim().toLowerCase()}`;
+    const emailPadronizado = email.trim().toLowerCase();
+    const chaveUsuario = `pass_${emailPadronizado}`;
 
     // Verifica se o e-mail existe salvo no dispositivo antes de trocar
     const senhaAntiga = await getPassword(chaveUsuario);
@@ -38,8 +40,11 @@ export default function Senha() {
     const isUpdated = await savePassword(chaveUsuario, password);
 
     if (isUpdated) {
+      // Atualiza a conta ativa para isolar os DARTs no dartStorage.ts
+      await AsyncStorage.setItem('@app:usuario_logado', emailPadronizado);
+
       Alert.alert("Sucesso", "Senha atualizada! Bem-vindo de volta.");
-      router.navigate("/(tabs)");
+      router.replace("/(tabs)");
     } else {
       Alert.alert("Erro", error || "Não foi possível atualizar a senha.");
     }

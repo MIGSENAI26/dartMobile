@@ -2,6 +2,7 @@ import { StyleSheet, View, Dimensions, Alert, ActivityIndicator } from 'react-na
 import { Image } from 'expo-image';
 import { router } from "expo-router";
 import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 import { useSecurePassword } from "../hooks/useSecurePassword";
@@ -28,13 +29,16 @@ export default function Cadastro() {
       return;
     }
 
-    // Salva a senha usando o e-mail padronizado como chave
-    const chaveUsuario = `pass_${email.trim().toLowerCase()}`;
+    const emailPadronizado = email.trim().toLowerCase();
+    const chaveUsuario = `pass_${emailPadronizado}`;
     const isSaved = await savePassword(chaveUsuario, password);
 
     if (isSaved) {
+      // Define a nova conta como ativa para isolar os DARTs no dartStorage.ts
+      await AsyncStorage.setItem('@app:usuario_logado', emailPadronizado);
+
       Alert.alert("Bem vindo", `Cadastro realizado com ${email}`);
-      router.navigate("/(tabs)");
+      router.replace("/(tabs)");
     } else {
       Alert.alert("Erro", error || "Não foi possível salvar os dados com segurança.");
     }

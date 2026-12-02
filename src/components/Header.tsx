@@ -5,6 +5,7 @@ import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface NameProps {
     name: string;
@@ -21,9 +22,17 @@ export function Header({ name }: NameProps) {
 
     const MaskedViewTSFix = MaskedView as any;
 
-    function handleVoltarLogin() {
-        if (router.canGoBack()) {
-            router.back();
+    async function handleVoltarLogin() {
+        try {
+            await AsyncStorage.removeItem('@app:usuario_logado');
+            await AsyncStorage.removeItem('@app:darts_anonimo');
+        } catch (error) {
+            console.log("Erro ao limpar sessão:", error);
+        } finally {
+            if (router.canDismiss()) {
+                router.dismissAll();
+            }
+            router.replace('/');
         }
     }
 
@@ -35,6 +44,7 @@ export function Header({ name }: NameProps) {
             />
             
             <MaskedViewTSFix
+                pointerEvents="none"
                 style={styles.maskedView} 
                 maskElement={
                     <View style={styles.maskContainer}>
@@ -55,14 +65,15 @@ export function Header({ name }: NameProps) {
             </MaskedViewTSFix>
 
             <Pressable 
-                onPress={handleVoltarLogin} 
+                onPress={handleVoltarLogin}
+                hitSlop={10}
                 style={({ pressed }) => [
                     styles.logoutButton,
                     pressed && { opacity: 0.7 }
                 ]}
             >
                 <Ionicons name="log-out-outline" size={24} color="#30ed0a" />
-                <Text style={styles.logoutText}>Voltar</Text>
+                <Text style={styles.logoutText}>Sair</Text>
             </Pressable>
         </View>
     );
@@ -99,6 +110,8 @@ const styles = StyleSheet.create({
         color: 'black',
     },
     logoutButton: {
+        zIndex: 10,
+        elevation: 10,
         alignItems: "center",
         justifyContent: "center",
         marginLeft: 10,

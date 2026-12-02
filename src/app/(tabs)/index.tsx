@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Header } from '../../components/Header';
 import { listarDartsUsuario, DartDevice } from '../../utils/dartStorage';
 
@@ -17,21 +16,30 @@ export default function IndexTabs() {
   const [busca, setBusca] = useState('');
   const [darts, setDarts] = useState<DartDevice[]>([]);
 
-  // Atualiza a lista automaticamente toda vez que você volta da tela cadastrar-dart
+  // Limpa o estado anterior e carrega apenas os DARTs da conta logada no momento
   useFocusEffect(
-  useCallback(() => {
-    async function carregarDarts() {
-      try {
-        const lista = await listarDartsUsuario();
-        setDarts(lista);
-      } catch (err) {
-        console.log('Erro ao carregar DARTs:', err);
-      }
-    }
+    useCallback(() => {
+      let ativo = true;
 
-    carregarDarts();
-  }, [])
-);
+      async function carregarDarts() {
+        try {
+          setDarts([]);
+          const lista = await listarDartsUsuario();
+          if (ativo) {
+            setDarts(lista);
+          }
+        } catch (err) {
+          console.log('Erro ao carregar DARTs:', err);
+        }
+      }
+
+      carregarDarts();
+
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
 
   // Filtra os DARTs cadastrados em tempo real conforme você digita na barra de pesquisa
   const dartsFiltrados = darts.filter(
@@ -49,9 +57,7 @@ export default function IndexTabs() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* SEU CARROSSEL AQUI NO TOPO */}
         <View style={styles.carrosselContainer}>
-          {/* Cole aqui o componente/código do seu carrossel */}
         </View>
 
         {/* BLOCO 1: BARRA DE PESQUISA */}

@@ -10,19 +10,20 @@ export interface DartDevice {
 // Descobre a chave exclusiva do usuário logado no momento
 async function getChaveUsuario(): Promise<string> {
   const userSalvo = await AsyncStorage.getItem('@app:usuario_logado');
-  if (!userSalvo) return '@app:darts_anonimo';
+  if (!userSalvo || !userSalvo.trim()) {
+    return '@app:darts_anonimo';
+  }
 
   try {
     const userObj = JSON.parse(userSalvo);
-    // Se for objeto, pega email, id ou nome de usuário
     const idUnico =
-      typeof userObj === 'object'
+      typeof userObj === 'object' && userObj !== null
         ? userObj.email || userObj.id || userObj.usuario || userSalvo
-        : userObj;
-    return `@app:darts_${idUnico}`;
+        : String(userObj);
+
+    return `@app:darts_${idUnico.trim().toLowerCase()}`;
   } catch {
-    // Se você salvou apenas uma string simples (ex: "joao@email.com")
-    return `@app:darts_${userSalvo}`;
+    return `@app:darts_${userSalvo.trim().toLowerCase()}`;
   }
 }
 

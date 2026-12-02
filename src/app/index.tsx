@@ -2,6 +2,7 @@ import { StyleSheet, View, Text, Dimensions, Alert, ActivityIndicator } from 're
 import { Image } from 'expo-image';
 import { Link, router } from "expo-router";
 import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 import { useSecurePassword } from "../hooks/useSecurePassword";
@@ -39,6 +40,9 @@ export default function Index() {
       Alert.alert("Erro", "Senha incorreta!");
       return;
     }
+
+    // Salva o e-mail da conta ativa para isolar os DARTs no dartStorage.ts
+    await AsyncStorage.setItem('@app:usuario_logado', email.trim().toLowerCase());
 
     Alert.alert("Bem vindo", `${email}!`);
     router.navigate("/(tabs)");
